@@ -1,8 +1,12 @@
 diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
-index d98dbc2a84c5..83f0322b1bfc 100644
+index ca2d0f4..018964c 100644
 --- a/gradle/libs.versions.toml
 +++ b/gradle/libs.versions.toml
-@@ -56,17 +56,10 @@ work = "2.12.0"
+@@ -50,26 +50,18 @@ swiperefreshlayout = "1.2.0"
+ transition = "1.7.2"
+ viewpager2 = "1.1.0"
+ window = "1.5.1"
+ work = "2.12.0"
  
  # Google other
  accompanist = "0.37.3"
@@ -10,25 +14,42 @@ index d98dbc2a84c5..83f0322b1bfc 100644
 -installreferrer = "2.2"
  ksp = "2.3.12"
  material = "1.14.0"
- mlkit-prompt = "1.0.0-beta4"
+ mlkit-prompt = "1.0.0-beta5"
  osslicenses-plugin = "0.13.0"
 -play-integrity = "1.6.0"
 -play-review = "2.0.2"
 -play-services-ads-id = "18.3.0"
--play-services-base = "18.10.1"
+-play-services-auth-blockstore = "16.4.0"
+-play-services-base = "18.11.1"
 -play-services-fido = "21.3.1"
  protobuf = "4.36.1"
  
  # Gradle plugins
-@@ -116,6 +109,7 @@ jna = "5.19.1"
+ dependency-analysis = "3.20.0"
+ jacoco = "0.8.16"
+ kaml = "0.104.0"
+ protobuf-plugin = "0.10.0"
+@@ -111,14 +103,15 @@ adjust = "5.8.1"
+ androidsvg = "1.4"
+ disklrucache = "2.0.2"
+ jetbrains-markdown = "0.7.18"
+ jna = "5.19.1"
  json = "20260814"
- jsoup = "1.23.2"
+ jsoup = "1.24.1"
  lottie = "6.7.1"
 +microg = "0.3.17.252432"
- okhttp = "5.5.0"
+ okhttp = "5.5.1"
  okio = "3.18.2"
  sentry = "8.58.0"
-@@ -133,7 +127,6 @@ kotlin-serialization = { module = "org.jetbrains.kotlin.plugin.serialization:org
+ zxing = "3.5.4"
+ 
+ [libraries]
+ # AGP
+@@ -128,15 +121,14 @@ android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref
+ kotlin-annotations-jvm = { module = "org.jetbrains.kotlin:kotlin-annotations-jvm", version.ref = "kotlin" }
+ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+ kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
+ kotlin-serialization = { module = "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin", version.ref = "kotlin" }
  kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
  kotlinx-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
  kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -36,7 +57,15 @@ index d98dbc2a84c5..83f0322b1bfc 100644
  kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
  kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
  
-@@ -236,21 +229,15 @@ androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling
+ # AndroidX
+ androidx-activity = { module = "androidx.activity:activity", version.ref = "activity" }
+ androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+ androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
+@@ -230,30 +222,25 @@ androidx-compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
+ androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+ androidx-compose-ui-text-android = { module = "androidx.compose.ui:ui-text-android" }
+ androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+ androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
  
  # Google other
  accompanist-drawablepainter = { module = "com.google.accompanist:accompanist-drawablepainter", version.ref = "accompanist" }
@@ -53,10 +82,17 @@ index d98dbc2a84c5..83f0322b1bfc 100644
 -play-review = { module = "com.google.android.play:review", version.ref = "play-review" }
 -play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "play-review" }
 -play-services-ads-id = { module = "com.google.android.gms:play-services-ads-identifier", version.ref = "play-services-ads-id" }
+-play-services-auth-blockstore = { module = "com.google.android.gms:play-services-auth-blockstore", version.ref = "play-services-auth-blockstore" }
 -play-services-base = { module = "com.google.android.gms:play-services-base", version.ref = "play-services-base" }
 -play-services-fido = { module = "com.google.android.gms:play-services-fido", version.ref = "play-services-fido" }
 +play-services-ads-id = { module = "org.microg.gms:play-services-ads-identifier", version.ref = "microg" }
++play-services-auth-blockstore = { module = "org.microg.gms:play-services-auth-blockstore", version.ref = "microg" }
++play-services-base = { module = "org.microg.gms:play-services-base", version.ref = "microg" }
 +play-services-tasks = { module = "org.microg.gms:play-services-tasks", version.ref = "microg" }
  protobuf-compiler = { module = "com.google.protobuf:protoc", version.ref = "protobuf" }
  protobuf-javalite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf" }
  
+ # Gradle plugins
+ kaml = { module = "com.charleskorn.kaml:kaml", version.ref = "kaml" }
+ scip-java = { module = "org.scip-code:scip-javac", version.ref = "scip-javac" }
+ scip-kotlin = { module = "org.scip-code:scip-kotlinc", version.ref = "scip-kotlinc" }

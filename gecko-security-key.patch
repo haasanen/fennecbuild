@@ -1,8 +1,9 @@
 diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
-index 83f0322..3d27859 100644
+index 018964c..19a181f 100644
 --- a/gradle/libs.versions.toml
 +++ b/gradle/libs.versions.toml
-@@ -2,6 +2,10 @@
+@@ -1,11 +1,15 @@
+ [versions]
  # AGP
  android-gradle-plugin = "9.4.1" # Keep lint version in sync
  android-lint = "32.4.1"
@@ -13,7 +14,15 @@ index 83f0322..3d27859 100644
  
  # Kotlin
  coroutines = "1.11.0"
-@@ -229,6 +233,7 @@ androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling
+ kotlin = "2.4.21"
+ serialization = "1.12.0"
+ 
+ # AndroidX
+@@ -222,14 +226,15 @@ androidx-compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
+ androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+ androidx-compose-ui-text-android = { module = "androidx.compose.ui:ui-text-android" }
+ androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
+ androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
  
  # Google other
  accompanist-drawablepainter = { module = "com.google.accompanist:accompanist-drawablepainter", version.ref = "accompanist" }
@@ -21,6 +30,10 @@ index 83f0322..3d27859 100644
  google-material = { module = "com.google.android.material:material", version.ref = "material" }
  ksp-symbol-processing-aa = { module = "com.google.devtools.ksp:symbol-processing-aa", version.ref = "ksp" }
  ksp-symbol-processing-aa-embeddable = { module = "com.google.devtools.ksp:symbol-processing-aa-embeddable", version.ref = "ksp" }
+ ksp-symbol-processing-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
+ ksp-symbol-processing-common-deps = { module = "com.google.devtools.ksp:symbol-processing-common-deps", version.ref = "ksp" }
+ mlkit-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-prompt" }
+ osslicenses-plugin = { module = "com.google.android.gms:oss-licenses-plugin", version.ref = "osslicenses-plugin" }
 diff --git a/mobile/android/geckoview/build.gradle b/mobile/android/geckoview/build.gradle
 index 45e11ce1c8..93e4915f7d 100644
 --- a/mobile/android/geckoview/build.gradle
@@ -35,10 +48,14 @@ index 45e11ce1c8..93e4915f7d 100644
  
      if (mozconfig.substs.MOZ_ANDROID_HLS_SUPPORT) {
 diff --git a/mobile/android/geckoview/src/main/AndroidManifest.xml b/mobile/android/geckoview/src/main/AndroidManifest.xml
-index 83bfdf8..14a7252 100644
+index 2495d24..5e21d50 100644
 --- a/mobile/android/geckoview/src/main/AndroidManifest.xml
 +++ b/mobile/android/geckoview/src/main/AndroidManifest.xml
-@@ -10,6 +10,8 @@
+@@ -6,27 +6,36 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:tools="http://schemas.android.com/tools">
+ 
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
      <uses-permission android:name="android.permission.INTERNET"/>
      <uses-permission android:name="android.permission.WAKE_LOCK"/>
      <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
@@ -47,7 +64,13 @@ index 83bfdf8..14a7252 100644
  
      <uses-feature
              android:name="android.hardware.location"
-@@ -23,6 +25,13 @@
+             android:required="false"/>
+     <uses-feature
+             android:name="android.hardware.location.gps"
+             android:required="false"/>
+     <uses-feature
+             android:name="android.hardware.touchscreen"
+             android:required="false"/>
      <uses-feature
              android:name="android.hardware.camera"
              android:required="false"/>
@@ -61,19 +84,28 @@ index 83bfdf8..14a7252 100644
      <uses-feature
              android:name="android.hardware.camera.autofocus"
              android:required="false"/>
-@@ -52,4 +61,13 @@
-     </queries>
  
-     <!-- See AndroidManifest_overlay.jinja for <service> definitions -->
+     <uses-feature
+             android:name="android.hardware.audio.low_latency"
+             android:required="false"/>
+@@ -60,11 +69,18 @@
+         <provider
+                 android:name="org.mozilla.gecko.GeckoClipboardContentProvider"
+                 android:authorities="${applicationId}.clipboard"
+                 android:exported="false"
+                 android:grantUriPermissions="true"
+                 tools:ignore="ExportedContentProvider">
+         </provider>
 +
-+    <!-- Security Key (FIDO2/WebAuthn): seeds the activity lifecycle tracker at process start,
-+         before any Activity resumes, so NFC reader mode can arm on the very first request. -->
-+    <application>
++        <!-- Security Key (FIDO2/WebAuthn): seeds the activity lifecycle tracker at process start,
++             before any Activity resumes, so NFC reader mode can arm on the very first request. -->
 +        <provider
 +                android:name="org.mozilla.gecko.ctap2.Ctap2LifecycleProvider"
 +                android:authorities="${applicationId}.ctap2-lifecycle"
 +                android:exported="false"/>
-+    </application>
+     </application>
+ 
+     <!-- See AndroidManifest_overlay.jinja for <service> definitions -->
  </manifest>
 diff --git diff --git a/mobile/android/geckoview/src/main/java/org/mozilla/gecko/ctap2/Ctap2Cbor.java b/mobile/android/geckoview/src/main/java/org/mozilla/gecko/ctap2/Ctap2Cbor.java
 new file mode 100644

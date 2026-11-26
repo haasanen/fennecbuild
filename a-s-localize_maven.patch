@@ -1,22 +1,26 @@
 diff --git a/build.gradle b/build.gradle
-index 253e744f3..3574ff9b0 100644
+index 6ff76d3..5251955 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -16,22 +16,7 @@ buildscript {
+@@ -12,30 +12,15 @@ buildscript {
+ 
+     repositories {
+         mavenCentral()
+         google()
          maven {
-             url "https://plugins.gradle.org/m2/"
+             url = "https://plugins.gradle.org/m2/"
          }
 -        maven {
--            name "Mozilla"
--            url "https://maven.mozilla.org/maven2"
+-            name = "Mozilla"
+-            url = "https://maven.mozilla.org/maven2"
 -            content {
 -                // Improve performance: only check moz maven for mozilla deps.
 -                includeGroupByRegex "org\\.mozilla\\..*"
 -            }
 -        }
 -        maven {
--            name "Mozilla Nightly"
--            url "https://nightly.maven.mozilla.org/maven2"
+-            name = "Mozilla Nightly"
+-            url = "https://nightly.maven.mozilla.org/maven2"
 -            content {
 -                // Improve performance: only check moz maven for mozilla deps.
 -                includeGroupByRegex "org\\.mozilla\\..*"
@@ -26,21 +30,29 @@ index 253e744f3..3574ff9b0 100644
      }
  
      dependencies {
-@@ -58,22 +43,7 @@ allprojects {
+         // NOTE: Do not place your application dependencies here; they belong
+         // in the individual module build.gradle files
+ 
+         classpath libs.android.gradle.plugin
+@@ -54,30 +39,15 @@ plugins {
+     alias libs.plugins.kotlin.serialization apply false
+ }
+ 
+ allprojects {
      repositories {
          google()
          mavenCentral()
 -        maven {
--            name "Mozilla"
--            url "https://maven.mozilla.org/maven2"
+-            name = "Mozilla"
+-            url = "https://maven.mozilla.org/maven2"
 -            content {
 -                // Improve performance: only check moz maven for mozilla deps.
 -                includeGroupByRegex "org\\.mozilla\\..*"
 -            }
 -        }
 -        maven {
--            name "Mozilla Nightly"
--            url "https://nightly.maven.mozilla.org/maven2"
+-            name = "Mozilla Nightly"
+-            url = "https://nightly.maven.mozilla.org/maven2"
 -            content {
 -                // Improve performance: only check moz maven for mozilla deps.
 -                includeGroupByRegex "org\\.mozilla\\..*"
@@ -50,11 +62,19 @@ index 253e744f3..3574ff9b0 100644
      }
  }
  
+ task clean(type: Delete) {
+     delete rootProject.buildDir
+ }
+ 
 diff --git a/components/ads-client/android/build.gradle b/components/ads-client/android/build.gradle
-index 52e4c5da3..7f8e87d9c 100644
+index f3626e5..e2d83aa 100644
 --- a/components/ads-client/android/build.gradle
 +++ b/components/ads-client/android/build.gradle
-@@ -1,14 +1,7 @@
+@@ -1,20 +1,15 @@
+ /* This Source Code Form is subject to the terms of the Mozilla Public
+  * License, v. 2.0. If a copy of the MPL was not distributed with this
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
  buildscript {
      if (gradle.hasProperty("mozconfig")) {
          repositories {
@@ -64,12 +84,14 @@ index 52e4c5da3..7f8e87d9c 100644
 -                    if (gradle.mozconfig.substs.ALLOW_INSECURE_GRADLE_REPOSITORIES) {
 -                        allowInsecureProtocol = true
 -                    }
--                }
--            }
 +            mavenLocal()
+                 }
+             }
          }
  
          dependencies {
+             classpath libs.mozilla.glean.gradle.plugin
+         }
 diff --git a/components/fxa-client/android/build.gradle b/components/fxa-client/android/build.gradle
 index 88709f675..165ed22f2 100644
 --- a/components/fxa-client/android/build.gradle

@@ -11,18 +11,26 @@ index fd7e9309f2dc..f295a4a99a61 100644
      - components:lib-state
      - components:service-digitalassetlinks
 diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
-index e8032b012046..08874f9ad529 100644
+index 9d201c8..5a41123 100644
 --- a/mobile/android/fenix/app/build.gradle
 +++ b/mobile/android/fenix/app/build.gradle
-@@ -569,7 +569,6 @@ dependencies {
+@@ -570,27 +570,25 @@ dependencies {
+     implementation project(':components:ui-widgets')
+     implementation project(':components:lib-bookmarks-file')
+     implementation project(':components:lib-bookmark-parser-jsoup')
+     implementation project(':components:lib-passwords-file')
      implementation project(':components:lib-crash')
      implementation project(':components:lib-crash-sentry')
      implementation project(':components:lib-dataprotect')
 -    implementation project(':components:lib-push-firebase')
      implementation project(':components:lib-state')
      implementation project(':components:lib-accelerometer-sensormanager')
+     implementation project(':components:lib-installation-blockstore')
      implementation project(':components:lib-integrity-googleplay')
-@@ -580,7 +579,6 @@ dependencies {
+     implementation project(':components:lib-llm-mlpa')
+     implementation project(':components:lib-shake')
+     implementation project(':components:lib-ai-controls')
+ 
      implementation ComponentsDependencies.mozilla_appservices_syncmanager
  
      implementation libs.accompanist.drawablepainter
@@ -30,7 +38,15 @@ index e8032b012046..08874f9ad529 100644
      implementation libs.androidx.activity
      implementation libs.androidx.annotation
      implementation libs.androidx.appcompat
-@@ -627,13 +625,11 @@ dependencies {
+     implementation libs.androidx.biometric
+     implementation platform(libs.androidx.compose.bom)
+     implementation libs.androidx.compose.animation
+     implementation libs.androidx.compose.foundation
+@@ -631,21 +629,19 @@ dependencies {
+     implementation libs.androidx.profileinstaller
+     implementation libs.androidx.recyclerview
+     implementation libs.androidx.swiperefreshlayout
+     implementation libs.androidx.transition
      implementation libs.androidx.viewpager2
      implementation libs.androidx.work.runtime
      implementation libs.google.material
@@ -45,6 +61,10 @@ index e8032b012046..08874f9ad529 100644
      implementation libs.protobuf.javalite
      implementation libs.sentry
      implementation libs.androidx.documentfile
+     implementation libs.zxing
+ 
+     implementation libs.androidx.room.runtime
+     ksp libs.androidx.room.compiler
 diff --git a/mobile/android/fenix/app/proguard-rules.pro b/mobile/android/fenix/app/proguard-rules.pro
 index 39a6df6fb62e..86ee82a027dc 100644
 --- a/mobile/android/fenix/app/proguard-rules.pro

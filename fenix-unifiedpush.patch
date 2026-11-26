@@ -11,19 +11,31 @@ index fd141eca9d..8c92400025 100644
  
  protobuf {
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
-index 93d8d6d7de..ad8f95dfe1 100644
+index eefee04..89a39b2 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
-@@ -53,7 +53,7 @@ import mozilla.components.concept.ai.controls.isEnabled
+@@ -51,15 +51,15 @@ import mozilla.components.browser.state.store.BrowserStore
+ import mozilla.components.browser.storage.sync.GlobalPlacesDependencyProvider
+ import mozilla.components.compose.base.theme.Theme
+ import mozilla.components.compose.base.theme.Theme.Private
+ import mozilla.components.concept.ai.controls.isEnabled
  import mozilla.components.concept.base.crash.Breadcrumb
  import mozilla.components.concept.engine.webextension.WebExtension
  import mozilla.components.concept.engine.webextension.isUnsupported
 -import mozilla.components.concept.push.PushProcessor
 +// import mozilla.components.concept.push.PushProcessor
- import mozilla.components.concept.storage.FrecencyThresholdOption
  import mozilla.components.feature.addons.migration.DefaultSupportedAddonsChecker
  import mozilla.components.feature.addons.update.GlobalAddonDependencyProvider
-@@ -693,7 +693,7 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
+ import mozilla.components.feature.autofill.AutofillUseCases
+ import mozilla.components.feature.automotive.isAndroidAutomotiveAvailable
+ import mozilla.components.feature.fxsuggest.GlobalFxSuggestDependencyProvider
+ import mozilla.components.feature.search.ext.buildSearchUrl
+ import mozilla.components.feature.search.ext.waitForSelectedOrDefaultSearchEngine
+@@ -714,15 +714,15 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
+         // Sets the PushFeature as the singleton instance for push messages to go to.
+         // We need the push feature setup here to deliver messages in the case where the service
+         // starts up the app first.
+         components.push.feature?.let {
              logger.info("AutoPushFeature is configured, initializing it...")
  
              // Install the AutoPush singleton to receive messages.
@@ -32,11 +44,19 @@ index 93d8d6d7de..ad8f95dfe1 100644
  
              WebPushEngineIntegration(components.core.engine, it).start()
  
+             // Perform a one-time initialization of the account manager if a message is received.
+             PushFxaIntegration(it, lazy { components.backgroundServices.accountManager }).launch()
+ 
+             // Initialize the service. This could potentially be done in a coroutine in the future.
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Push.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Push.kt
-index 640d6d3325..dcd07163cc 100644
+index cecafcd..8328fa8 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Push.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Push.kt
-@@ -10,7 +10,13 @@ import androidx.core.net.toUri
+@@ -6,36 +6,92 @@ package org.mozilla.fenix.components
+ 
+ import android.annotation.SuppressLint
+ import android.content.Context
+ import androidx.core.net.toUri
  import mozilla.components.feature.push.AutoPushFeature
  import mozilla.components.feature.push.Protocol
  import mozilla.components.feature.push.PushConfig
@@ -51,12 +71,14 @@ index 640d6d3325..dcd07163cc 100644
  import mozilla.components.support.base.log.logger.Logger
  import org.mozilla.fenix.R
  import org.mozilla.fenix.ext.components
-@@ -21,18 +27,68 @@ import org.mozilla.fenix.push.FirebasePushService
+ import org.mozilla.fenix.push.FirebasePushService
+ 
+ /**
   * Component group for push services. These components use services that strongly depend on push messaging (e.g.
   * WebPush, SendTab).
   */
 -class Push(val context: Context, crashReporter: CrashReporter) {
--    val feature by lazyMonitored {
+-    val feature by lazy {
 -        pushConfig?.let { config ->
 +class Push(val context: Context, val strictMode: StrictModeManager = context.components.strictMode, val notificationsDelegate: NotificationsDelegate = context.components.notificationsDelegate, val iAutoPushFeature: AutoPushFeature? = null, val iUnifiedPushFeature: UnifiedPushFeature? = null) {
 +    private val logger = Logger("Push")
@@ -91,7 +113,7 @@ index 640d6d3325..dcd07163cc 100644
 +                }
 +            }
 +        }
-+    private val autoPushFeature by lazyMonitored {
++    private val autoPushFeature by lazy {
 +        iAutoPushFeature
 +            ?: pushConfig?.let { config ->
              AutoPushFeature(
@@ -103,7 +125,7 @@ index 640d6d3325..dcd07163cc 100644
          }
      }
 -
-+    private val unifiedPushFeature by lazyMonitored {
++    private val unifiedPushFeature by lazy {
 +        iUnifiedPushFeature
 +            ?: UnifiedPushFeature(
 +            context = context,
@@ -122,9 +144,13 @@ index 640d6d3325..dcd07163cc 100644
 +    fun switchToAutoPush(context: Context) {
 +        unifiedPushFeature.removeCurrentDistributor(context)
 +    }
-     private val pushConfig: PushConfig? by lazyMonitored {
+     private val pushConfig: PushConfig? by lazy {
          val logger = Logger("PushConfig")
          val projectIdKey = context.getString(R.string.pref_key_push_project_id)
+         @SuppressLint("DiscouragedApi")
+         val resId = context.resources.getIdentifier(projectIdKey, "string", context.packageName)
+         if (resId == 0) {
+             logger.warn("No firebase configuration found; cannot support push service.")
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/push/PushFxaIntegration.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/push/PushFxaIntegration.kt
 index caf1741ddc..fa8451f683 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/push/PushFxaIntegration.kt

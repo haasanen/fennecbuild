@@ -25,6 +25,15 @@
 #                   fork's FakeReviewManager test double. The gms.tasks /
 #                   play.review classes are our own sources (test double uses
 #                   microG Tasks, same as the dummies).
+#   lib-installation-blockstore — new in 161 (Play Block Store install
+#                   metrics). a-c-liberate@161 retargets its deps to the
+#                   microG play-services-base + play-services-auth-blockstore
+#                   jars (same FQCNs; the old Blockstore-client API microG
+#                   implements) and replaces the kotlinx.coroutines.tasks
+#                   await with an in-file private extension. Runtime binding
+#                   is to microG's blockstore service; without microG
+#                   GmsCore, GoogleApiAvailability reports unavailable and
+#                   the worker skips — GMS-runtime-free.
 # Everything else — geckoview, focus-android, all other AC modules
 # and their test sources — must stay GMS-free. If an import is legitimately
 # needed, extend this allowlist with a comment explaining why it is
@@ -36,7 +45,7 @@ TREE="${1:-.}"
 cd "$TREE"
 [ -d mobile/android ] || { echo "gms-residue guard: $TREE has no mobile/android/ — wrong tree?"; exit 1; }
 
-ALLOW='^mobile/android/android-components/components/lib/(push-firebase|integrity-googleplay)/|^mobile/android/fenix/app/src/(main|test)/java/com/google/|^mobile/android/fenix/app/src/main/java/kotlinx/coroutines/tasks/|^mobile/android/fenix/app/src/(main|test)/java/org/mozilla/fenix/components/(Components\.kt|PlayStoreReviewPromptController\.kt|PlayStoreReviewPromptControllerTest\.kt)'
+ALLOW='^mobile/android/android-components/components/lib/(push-firebase|integrity-googleplay|installation-blockstore)/|^mobile/android/fenix/app/src/(main|test)/java/com/google/|^mobile/android/fenix/app/src/main/java/kotlinx/coroutines/tasks/|^mobile/android/fenix/app/src/(main|test)/java/org/mozilla/fenix/components/(Components\.kt|PlayStoreReviewPromptController\.kt|PlayStoreReviewPromptControllerTest\.kt)'
 # focus-android is a separate app NOT built by this pipeline (fenix's
 # settings.gradle includes no focus module) — its GMS imports don't affect
 # the build. Excluded explicitly so the exclusion is visible if focus is

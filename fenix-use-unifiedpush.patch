@@ -1,16 +1,24 @@
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Components.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Components.kt
-index cb136b02d1..da28321e68 100644
+index d5b5159..436c1a4 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Components.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Components.kt
-@@ -264,7 +264,7 @@ class Components(
-     val publicSuffixList by lazyMonitored { PublicSuffixList(context) }
-     val clipboardHandler by lazyMonitored { ClipboardHandler(context) }
-     val performance by lazyMonitored { PerformanceComponent() }
--    val push by lazyMonitored { Push(context, analytics.crashReporter) }
-+    val push by lazyMonitored { Push(context) }
-     val wifiConnectionMonitor by lazyMonitored { WifiConnectionMonitor(context as Application) }
+@@ -272,15 +272,15 @@ class Components(
+             remoteSettingsService = remoteSettingsService.value.remoteSettingsService,
+         )
+     }
+     val publicSuffixList by lazy { PublicSuffixList(context) }
+     val clipboardHandler by lazy { ClipboardHandler(context) }
+     val buildMetadata by lazy { BuildMetadata.fromAssets(context.assets) }
+     val performance by lazy { PerformanceComponent() }
+-    val push by lazy { Push(context, analytics.crashReporter) }
++    val push by lazy { Push(context) }
+     val wifiConnectionMonitor by lazy { WifiConnectionMonitor(context as Application) }
  
-     val strictMode by lazyMonitored {
+     val strictMode by lazy {
+         StrictModeManager(
+             Config.channel.isDebug,
+             this,
+             BuildManufacturerChecker(),
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Push.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Push.kt
 index dcd07163cc..0ccc39b67a 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Push.kt

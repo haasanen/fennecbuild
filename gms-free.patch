@@ -1,24 +1,40 @@
 diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
-index 3d27859..483e6c0 100644
+index 018964c..45dc8c5 100644
 --- a/gradle/libs.versions.toml
 +++ b/gradle/libs.versions.toml
-@@ -113,7 +113,7 @@ jna = "5.19.1"
+@@ -103,15 +103,15 @@ adjust = "5.8.1"
+ androidsvg = "1.4"
+ disklrucache = "2.0.2"
+ jetbrains-markdown = "0.7.18"
+ jna = "5.19.1"
  json = "20260814"
- jsoup = "1.23.2"
+ jsoup = "1.24.1"
  lottie = "6.7.1"
 -microg = "0.3.17.252432"
 +microg = "0.3.14.250932"  # fork: newest org.microg.gms published on mavenCentral (CI stages it); API identical for play-services-tasks
- okhttp = "5.5.0"
+ okhttp = "5.5.1"
  okio = "3.18.2"
  sentry = "8.58.0"
-@@ -241,7 +241,6 @@ ksp-symbol-processing-api = { module = "com.google.devtools.ksp:symbol-processin
+ zxing = "3.5.4"
+ 
+ [libraries]
+ # AGP
+@@ -229,15 +229,14 @@ accompanist-drawablepainter = { module = "com.google.accompanist:accompanist-dra
+ google-material = { module = "com.google.android.material:material", version.ref = "material" }
+ ksp-symbol-processing-aa = { module = "com.google.devtools.ksp:symbol-processing-aa", version.ref = "ksp" }
+ ksp-symbol-processing-aa-embeddable = { module = "com.google.devtools.ksp:symbol-processing-aa-embeddable", version.ref = "ksp" }
+ ksp-symbol-processing-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
  ksp-symbol-processing-common-deps = { module = "com.google.devtools.ksp:symbol-processing-common-deps", version.ref = "ksp" }
  mlkit-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-prompt" }
  osslicenses-plugin = { module = "com.google.android.gms:oss-licenses-plugin", version.ref = "osslicenses-plugin" }
 -play-services-ads-id = { module = "org.microg.gms:play-services-ads-identifier", version.ref = "microg" }
+ play-services-auth-blockstore = { module = "org.microg.gms:play-services-auth-blockstore", version.ref = "microg" }
+ play-services-base = { module = "org.microg.gms:play-services-base", version.ref = "microg" }
  play-services-tasks = { module = "org.microg.gms:play-services-tasks", version.ref = "microg" }
  protobuf-compiler = { module = "com.google.protobuf:protoc", version.ref = "protobuf" }
  protobuf-javalite = { module = "com.google.protobuf:protobuf-javalite", version.ref = "protobuf" }
+ 
+ # Gradle plugins
 diff --git a/mobile/android/android-components/components/feature/ipprotection/src/test/java/mozilla/components/feature/ipprotection/IPProtectionGpiProviderTest.kt b/mobile/android/android-components/components/feature/ipprotection/src/test/java/mozilla/components/feature/ipprotection/IPProtectionGpiProviderTest.kt
 deleted file mode 100644
 index dec6a62a9c..0000000000

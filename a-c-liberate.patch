@@ -494,3 +494,72 @@ index 0000000000..918c7fb11d
 +    int INITIALIZATION_FAILED = -102;
 +    int INVALID_ARGUMENT = -103;
 +}
+diff --git a/mobile/android/android-components/components/lib/installation-blockstore/build.gradle b/mobile/android/android-components/components/lib/installation-blockstore/build.gradle
+index c180843..4dee4b1 100644
+--- a/mobile/android/android-components/components/lib/installation-blockstore/build.gradle
++++ b/mobile/android/android-components/components/lib/installation-blockstore/build.gradle
+@@ -11,15 +11,15 @@ android {
+     namespace = 'mozilla.components.lib.installation.blockstore'
+ }
+ 
+ dependencies {
+     implementation project(':components:support-base')
+ 
+     implementation libs.androidx.core
+-    implementation libs.kotlinx.coroutines.play.services
++    implementation libs.kotlinx.coroutines
+     implementation libs.play.services.auth.blockstore
+     implementation libs.play.services.base
+ 
+     testImplementation project(':components:support-test')
+     testImplementation libs.androidx.test.junit
+     testImplementation libs.kotlinx.coroutines.test
+     testImplementation libs.robolectric
+diff --git a/mobile/android/android-components/components/lib/installation-blockstore/src/main/java/mozilla/components/lib/installation/blockstore/InstallBlockStore.kt b/mobile/android/android-components/components/lib/installation-blockstore/src/main/java/mozilla/components/lib/installation/blockstore/InstallBlockStore.kt
+index da39895..5460fc7 100644
+--- a/mobile/android/android-components/components/lib/installation-blockstore/src/main/java/mozilla/components/lib/installation/blockstore/InstallBlockStore.kt
++++ b/mobile/android/android-components/components/lib/installation-blockstore/src/main/java/mozilla/components/lib/installation/blockstore/InstallBlockStore.kt
+@@ -12,15 +12,17 @@ import com.google.android.gms.auth.blockstore.StoreBytesData
+ import com.google.android.gms.common.ConnectionResult
+ import com.google.android.gms.common.GoogleApiAvailability
+ import java.text.ParseException
+ import java.text.SimpleDateFormat
+ import java.util.Date
+ import java.util.Locale
+ import kotlinx.coroutines.CancellationException
+-import kotlinx.coroutines.tasks.await
++import kotlin.coroutines.resume
++import kotlin.coroutines.resumeWithException
++import kotlinx.coroutines.suspendCancellableCoroutine
+ import mozilla.components.support.base.log.logger.Logger
+ 
+ /** Key-value storage backed by Block Store. */
+ internal interface BlockStore {
+     /** Retrieves the bytes stored for [keys]. */
+     suspend fun retrieveBytes(keys: List<String>): Map<String, ByteArray>
+ 
+@@ -179,7 +181,24 @@ internal class DefaultInstallBlockStore(
+             null
+         }
+ 
+     private fun currentDate() = dateFormat().format(Date(currentTimeMillis()))
+ 
+     private fun dateFormat() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+ }
++
++// fork: local replacement for kotlinx.coroutines.tasks.await (the kotlinx.coroutines.tasks
++// package FQCN-collides with microG's play-services-tasks jar, which we also compile
++// against). Same semantics: resume with the result when the Task completes.
++private suspend fun <T> com.google.android.gms.tasks.Task<T>.await(): T {
++    return suspendCancellableCoroutine { continuation ->
++        addOnCompleteListener { task ->
++            if (task.isSuccessful) {
++                continuation.resume(task.result)
++            } else {
++                continuation.resumeWithException(
++                    task.exception ?: IllegalStateException("Task failed"),
++                )
++            }
++        }
++    }
++}

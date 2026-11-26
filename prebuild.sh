@@ -205,12 +205,14 @@ popd
 pushd "$unifiedpush_ac"
 localize_maven
 # Set A-C version. $1 is the APP versionName and may carry the fork build
-# suffix (157.0.0-h<N>); the A-C dependency version must stay the engine base
-# (157.0) — that is what the 'ac'/'ac_fetch150' stages publish to ~/.m2.
-# Stripping the suffix first keeps ${AC_BASE%.0} == 157.0 for both the plain
-# 157.0.0 name and any -h<N> variant.
+# suffix (161.0-h<N>); the A-C dependency version must equal the version the
+# in-tree 'ac' stage PUBLISHES — the verbatim content of
+# mobile/android/version.txt via AC's ConfigPlugin (161.0, 161.0.1, ...).
+# Strip ONLY the -h<N> suffix: the old ${AC_BASE%.0} was harmless on x.y.z
+# names (160.0.1) but mangled the 161-era x.y form (161.0 -> 161), which
+# would have left UnifiedPushAC with an unresolvable AC dependency.
 AC_BASE=${1%%-h[0-9]*}
-echo "mozilla.version=${AC_BASE%.0}" >> local.properties
+echo "mozilla.version=$AC_BASE" >> local.properties
 # Set A-S version. Must match what the A-S stage publishes to ~/.m2, which
 # is the VERSION of the pinned application-services tag (version.txt:
 # v155.0 -> 155.0, v157.0.1 -> 157.0.1). Read it from the checkout so a
@@ -336,7 +338,13 @@ apply_patch "$patches/fenix-use-unifiedpush.patch"
 apply_patch "$patches/fenix-adapt-unit-tests.patch"
 
 # There are a lot of "No cast needed" warnings in the generated code
-sed -i -e 's/allWarningsAsErrors, true/allWarningsAsErrors, false/' mobile/android/gradle/plugins/conventions/src/main/java/org/mozilla/conventions/ProjectPlugin.kt
+# (161 form: the reflection-based `invoke(allWarningsAsErrors, true)` became
+# `allWarningsAsErrors.set(true)`; keep both expressions so the sed works on
+# either layout instead of silently no-opping.)
+sed -i \
+    -e 's/allWarningsAsErrors, true/allWarningsAsErrors, false/' \
+    -e 's/allWarningsAsErrors\.set(true)/allWarningsAsErrors.set(false)/' \
+    mobile/android/gradle/plugins/conventions/src/main/java/org/mozilla/conventions/ProjectPlugin.kt
 
 # Fail on use of prebuilt binary
 sed -i 's|https://|hxxps://|' mobile/android/gradle/plugins/nimbus-gradle-plugin/src/main/kotlin/org/mozilla/appservices/tooling/nimbus/NimbusGradlePlugin.kt

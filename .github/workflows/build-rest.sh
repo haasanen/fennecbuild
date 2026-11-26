@@ -67,7 +67,10 @@ run_stage() {
 # the same thing when nothing changed.
 M2="$HOME/.m2/repository"
 
-glean_published() {  # $1 = version dir (70.3.0 for glean, 70.0.0 for glean_as)
+glean_published() {  # $1 = version dir (71.0.0 for BOTH glean and glean_as
+                     # from 161 on — firefox and A-S pin the same tag again,
+                     # so the second stage is a legitimate skip; 160-era split
+                     # was 70.3.0/70.0.0)
     local V="$1"
     [ -f "$M2/org/mozilla/telemetry/glean/$V/glean-$V.aar" ] || return 1
     [ -f "$M2/org/mozilla/telemetry/glean-native/$V/glean-native-$V.aar" ] || return 1
@@ -91,12 +94,16 @@ bash "$(dirname "$0")/publish-cbor-mavenlocal.sh"
 fi
 fi
 
-# Stage microG play-services-tasks/basement (mavenCentral 0.3.14.250932).
-# Needed since the 160 liberate chain: the AC lib/integrity-googleplay module
-# and fenix compile against org.microg.gms play-services-tasks (toml
-# version.ref microg, retargeted by gms-free.patch).
+# Stage microG play-services-tasks/basement + base/auth-blockstore
+# (mavenCentral 0.3.14.250932). Needed since the 160 liberate chain: the AC
+# lib/integrity-googleplay module and fenix compile against org.microg.gms
+# play-services-tasks (toml version.ref microg, retargeted by gms-free.patch).
+# 161 adds AC lib/installation-blockstore, whose retargeted deps
+# play-services-base + play-services-auth-blockstore (a-c-liberate@161) must
+# also be present — check all FOUR in ~/.m2, so a 160-era deps-cache restore
+# (tasks+basement only) cannot skip the stage with the new artefacts missing.
 if run_stage microg; then
-if [ -f "$M2/org/microg/gms/play-services-tasks/0.3.14.250932/play-services-tasks-0.3.14.250932.pom" ] && [ -f "$M2/org/microg/gms/play-services-basement/0.3.14.250932/play-services-basement-0.3.14.250932.pom" ]; then
+if [ -f "$M2/org/microg/gms/play-services-tasks/0.3.14.250932/play-services-tasks-0.3.14.250932.pom" ] && [ -f "$M2/org/microg/gms/play-services-basement/0.3.14.250932/play-services-basement-0.3.14.250932.pom" ] && [ -f "$M2/org/microg/gms/play-services-base/0.3.14.250932/play-services-base-0.3.14.250932.pom" ] && [ -f "$M2/org/microg/gms/play-services-auth-blockstore/0.3.14.250932/play-services-auth-blockstore-0.3.14.250932.pom" ]; then
     echo "microg: artefacts already in ~/.m2 — skipping stage"
 else
 bash "$(dirname "$0")/publish-microg-mavenlocal.sh"
@@ -104,8 +111,8 @@ fi
 fi
 
 if run_stage glean; then
-if glean_published 70.3.0; then
-    echo "glean: all artefacts already in ~/.m2 (70.3.0) — skipping build"
+if glean_published 71.0.0; then
+    echo "glean: all artefacts already in ~/.m2 (71.0.0) — skipping build"
 else
 pushd "$glean"
 export TARGET_CFLAGS=-DNDEBUG
@@ -115,8 +122,8 @@ fi
 fi
 
 if run_stage glean_as; then
-if glean_published 70.0.0; then
-    echo "glean_as: all artefacts already in ~/.m2 (70.0.0) — skipping build"
+if glean_published 71.0.0; then
+    echo "glean_as: all artefacts already in ~/.m2 (71.0.0) — skipping build"
 else
 pushd "$glean_as"
 # (inherits TARGET_CFLAGS from the glean stage; re-set so this stage is also
