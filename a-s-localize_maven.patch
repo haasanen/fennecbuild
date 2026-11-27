@@ -2,7 +2,8 @@ diff --git a/build.gradle b/build.gradle
 index 6ff76d3..5251955 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -12,30 +12,15 @@ buildscript {
+@@ -11,32 +11,17 @@ buildscript {
+     ]
  
      repositories {
          mavenCentral()
@@ -34,7 +35,9 @@ index 6ff76d3..5251955 100644
          // in the individual module build.gradle files
  
          classpath libs.android.gradle.plugin
-@@ -54,30 +39,15 @@ plugins {
+         classpath libs.kotlin.gradle.plugin
+@@ -53,32 +38,17 @@ plugins {
+     alias libs.plugins.detekt
      alias libs.plugins.kotlin.serialization apply false
  }
  
@@ -66,11 +69,12 @@ index 6ff76d3..5251955 100644
      delete rootProject.buildDir
  }
  
+ // Avoid Gradle namespace collision.  This is here, rather than in `buildscript
 diff --git a/components/ads-client/android/build.gradle b/components/ads-client/android/build.gradle
-index f3626e5..e2d83aa 100644
+index f3626e5..f6c4983 100644
 --- a/components/ads-client/android/build.gradle
 +++ b/components/ads-client/android/build.gradle
-@@ -1,20 +1,15 @@
+@@ -1,23 +1,16 @@
  /* This Source Code Form is subject to the terms of the Mozilla Public
   * License, v. 2.0. If a copy of the MPL was not distributed with this
   * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
@@ -84,19 +88,23 @@ index f3626e5..e2d83aa 100644
 -                    if (gradle.mozconfig.substs.ALLOW_INSECURE_GRADLE_REPOSITORIES) {
 -                        allowInsecureProtocol = true
 -                    }
+-                }
+-            }
 +            mavenLocal()
-                 }
-             }
          }
  
          dependencies {
              classpath libs.mozilla.glean.gradle.plugin
          }
+     }
+ }
+ 
 diff --git a/components/fxa-client/android/build.gradle b/components/fxa-client/android/build.gradle
-index 88709f675..165ed22f2 100644
+index 243959d..ed0fd5e 100644
 --- a/components/fxa-client/android/build.gradle
 +++ b/components/fxa-client/android/build.gradle
-@@ -2,14 +2,7 @@ buildscript {
+@@ -1,20 +1,13 @@
+ buildscript {
      // in mozilla-central there's no build.gradle suitable for the maven/glean config, so each component gets it.
      if (gradle.hasProperty("mozconfig")) {
          repositories {
@@ -112,11 +120,17 @@ index 88709f675..165ed22f2 100644
          }
  
          dependencies {
+             classpath libs.mozilla.glean.gradle.plugin
+         }
+     }
+ }
+ 
 diff --git a/components/logins/android/build.gradle b/components/logins/android/build.gradle
-index 748c8fc02..aaa73f6e4 100644
+index dcffcbd..062daa2 100644
 --- a/components/logins/android/build.gradle
 +++ b/components/logins/android/build.gradle
-@@ -2,14 +2,7 @@ buildscript {
+@@ -1,20 +1,13 @@
+ buildscript {
      // in mozilla-central there's no build.gradle suitable for the maven/glean config, so each component gets it.
      if (gradle.hasProperty("mozconfig")) {
          repositories {
@@ -132,11 +146,17 @@ index 748c8fc02..aaa73f6e4 100644
          }
  
          dependencies {
+             classpath libs.mozilla.glean.gradle.plugin
+         }
+     }
+ }
+ 
 diff --git a/components/nimbus/android/build.gradle b/components/nimbus/android/build.gradle
-index 915abb43f..f4aa47d21 100644
+index 610e7bb..f578f01 100644
 --- a/components/nimbus/android/build.gradle
 +++ b/components/nimbus/android/build.gradle
-@@ -2,14 +2,7 @@ buildscript {
+@@ -1,20 +1,13 @@
+ buildscript {
      // in mozilla-central there's no build.gradle suitable for the maven/glean config, so each component gets it.
      if (gradle.hasProperty("mozconfig")) {
          repositories {
@@ -152,11 +172,17 @@ index 915abb43f..f4aa47d21 100644
          }
  
          dependencies {
+             classpath libs.mozilla.glean.gradle.plugin
+         }
+     }
+ }
+ 
 diff --git a/components/places/android/build.gradle b/components/places/android/build.gradle
-index be15dd740..47afad31d 100644
+index af49057..70d2821 100644
 --- a/components/places/android/build.gradle
 +++ b/components/places/android/build.gradle
-@@ -2,14 +2,7 @@ buildscript {
+@@ -1,20 +1,13 @@
+ buildscript {
      // in mozilla-central there's no build.gradle suitable for the maven/glean config, so each component gets it.
      if (gradle.hasProperty("mozconfig")) {
          repositories {
@@ -172,11 +198,16 @@ index be15dd740..47afad31d 100644
          }
  
          dependencies {
+             classpath libs.mozilla.glean.gradle.plugin
+         }
+     }
+ }
+ 
 diff --git a/components/remote_settings/android/build.gradle b/components/remote_settings/android/build.gradle
-index b837884e0..18788d555 100644
+index f8f99f6..78cc8b8 100644
 --- a/components/remote_settings/android/build.gradle
 +++ b/components/remote_settings/android/build.gradle
-@@ -1,14 +1,7 @@
+@@ -1,19 +1,12 @@
  buildscript {
      if (gradle.hasProperty("mozconfig")) {
          repositories {
@@ -192,11 +223,17 @@ index b837884e0..18788d555 100644
          }
  
          dependencies {
+             classpath libs.mozilla.glean.gradle.plugin
+         }
+     }
+ }
+ 
 diff --git a/components/support/error/android/build.gradle b/components/support/error/android/build.gradle
-index 9d97dc2c2..ea10793d3 100644
+index fc2ba5a..ebaec6d 100644
 --- a/components/support/error/android/build.gradle
 +++ b/components/support/error/android/build.gradle
-@@ -2,14 +2,7 @@ buildscript {
+@@ -1,20 +1,13 @@
+ buildscript {
      // in mozilla-central there's no build.gradle suitable for the maven/glean config, so each component gets it.
      if (gradle.hasProperty("mozconfig")) {
          repositories {
@@ -212,11 +249,17 @@ index 9d97dc2c2..ea10793d3 100644
          }
  
          dependencies {
+             classpath libs.mozilla.glean.gradle.plugin
+             classpath libs.kotlin.serialization
+         }
+     }
+ }
 diff --git a/components/sync_manager/android/build.gradle b/components/sync_manager/android/build.gradle
-index 48d962f38..6bff91c91 100644
+index 4c11a27..7fa461a 100644
 --- a/components/sync_manager/android/build.gradle
 +++ b/components/sync_manager/android/build.gradle
-@@ -2,14 +2,7 @@ buildscript {
+@@ -1,20 +1,13 @@
+ buildscript {
      // in mozilla-central there's no build.gradle suitable for the maven/glean config, so each component gets it.
      if (gradle.hasProperty("mozconfig")) {
          repositories {
@@ -232,11 +275,21 @@ index 48d962f38..6bff91c91 100644
          }
  
          dependencies {
+             classpath libs.mozilla.glean.gradle.plugin
+         }
+     }
+ }
+ 
 diff --git a/settings.gradle b/settings.gradle
-index 5fedb0250..e0d077c31 100644
+index a5f5882..3097872 100644
 --- a/settings.gradle
 +++ b/settings.gradle
-@@ -22,14 +22,7 @@ buildscript {
+@@ -17,24 +17,17 @@ buildscript {
+         repositories {
+             mavenCentral()
+         }
+     } else {
+         // big copy/paste from mobile/android/shared-settings.gradle.
          gradle.ext.mozconfig = gradle.root.mozconfig
  
          repositories {
@@ -252,3 +305,8 @@ index 5fedb0250..e0d077c31 100644
          }
      }
  }
+ 
+ if (!gradle.root.hasProperty("mozconfig")) {
+     rootProject.name = "appservices"
+ }
+ 
