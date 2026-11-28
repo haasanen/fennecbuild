@@ -1,0 +1,24 @@
+diff --git a/components/nimbus/metrics.yaml b/components/nimbus/metrics.yaml
+index 8c24e21ce2f..3ddce2e8194 100644
+--- a/components/nimbus/metrics.yaml
++++ b/components/nimbus/metrics.yaml
+@@ -64,6 +64,9 @@ nimbus_events:
+     send_in_pings:
+       - background-update
+       - events
++    no_lint:
++      # background-update is defined for the Firefox for Desktop Background Update Task
++      - UNKNOWN_PING_REFERENCED
+   unenrollment:
+     type: event
+     description: >
+@@ -115,6 +118,9 @@ nimbus_events:
+     send_in_pings:
+       - background-update
+       - events
++    no_lint:
++      # background-update is defined for the Firefox for Desktop Background Update Task
++      - UNKNOWN_PING_REFERENCED
+   disqualification:
+     type: event
+     description: >

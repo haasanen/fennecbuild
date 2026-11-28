@@ -236,6 +236,13 @@ apply_patch "$patches/a-s-localize_maven.patch"
 apply_patch "$patches/a-s-recommendations-locale.patch"
 # Configure default search engines
 apply_patch "$patches/a-s-configure-default-search-engines.patch"
+# Carry upstream's glinter fix (A-S beccdc321f, PR #7816, landed on main after
+# the 161 branch cut): nimbus enroll_failed/unenroll_failed events reference the
+# background-update ping, which is defined only in Firefox Desktop's Background
+# Update Task - not in nimbus pings.yaml and not a glean_parser built-in, so the
+# v161.0 tag fails glinter UNKNOWN_PING_REFERENCED at
+# :nimbus:gleanGenerateMetricsSourceForRelease (upstream diff verbatim).
+apply_patch "$patches/a-s-nimbus-no-lint-background-update.patch"
 # Select only the required architectures
 echo "rust.targets=linux-x86-64,$rusttarget" >> local.properties
 popd
