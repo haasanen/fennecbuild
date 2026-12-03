@@ -18,11 +18,11 @@ on:
       version_name:
         description: "versionName"
         required: false
-        default: "161.0"
+        default: "161.0.1"
       version_code:
         description: "versionCode (scheme XYZAR; R = revision)"
         required: false
-        default: "1610120"
+        default: "1610121"
 
 env:
   ANDROID_HOME: /usr/lib/android-sdk
@@ -151,8 +151,8 @@ jobs:
             echo "FATAL: clone of $3 failed 3 times"
             return 1
           }
-          echo "=== MozFennec (mozilla-central @ FIREFOX-ANDROID_161_0_RELEASE)"
-          gclone https://github.com/mozilla-firefox/firefox FIREFOX-ANDROID_161_0_RELEASE "$SIB/srclib/MozFennec"
+          echo "=== MozFennec (mozilla-central @ FIREFOX-ANDROID_161_0_1_RELEASE)"
+          gclone https://github.com/mozilla-firefox/firefox FIREFOX-ANDROID_161_0_1_RELEASE "$SIB/srclib/MozFennec"
           df -h /
           echo "=== MozAppServices @ v161.0 (+submodules)"
           gclone https://github.com/mozilla/application-services v161.0 "$SIB/srclib/MozAppServices"
@@ -215,12 +215,12 @@ jobs:
           # 120-129, 220-229... — h30..h119 are NOT addressable; after h29
           # the next code is <major>0 1 2 R (h120+). Never "+1" past h29.
           # Build-time only, same pattern as ProtonMail's -h<N> stamp.
-          VCODE=${{ inputs.version_code || '1610120' }}
+          VCODE=${{ inputs.version_code || '1610121' }}
           N=$((10#$VCODE % 1000))
           [ "$N" -eq 0 ] && N=1000
           echo "fork build number: h${N} (versionCode ${VCODE})"
           echo "suffix=-h${N}" >> "$GITHUB_OUTPUT"
-          echo "versionName for this build: 161.0-h${N}"
+          echo "versionName for this build: 161.0.1-h${N}"
 
       - name: prebuild.sh (patches + configure)
         run: |
@@ -229,7 +229,7 @@ jobs:
           # inputs.* are empty on push-triggered runs (defaults apply to
           # workflow_dispatch only) — fall back to the release version.
           # versionName = upstream base + our -h<N> build suffix (see above).
-          ./prebuild.sh "${{ inputs.version_name || '161.0' }}${{ steps.fbn.outputs.suffix }}" "${{ inputs.version_code || '1610120' }}"
+          ./prebuild.sh "${{ inputs.version_name || '161.0.1' }}${{ steps.fbn.outputs.suffix }}" "${{ inputs.version_code || '1610121' }}"
           df -h /
 
       - name: Compute unit-test fingerprint
@@ -242,7 +242,7 @@ jobs:
         id: tfp
         run: |
           chmod +x .github/workflows/test_fingerprint.sh
-          FINGERPRINT=$(bash .github/workflows/test_fingerprint.sh "${{ inputs.version_name || '161.0' }}" "${{ inputs.version_code || '1610120' }}")
+          FINGERPRINT=$(bash .github/workflows/test_fingerprint.sh "${{ inputs.version_name || '161.0.1' }}" "${{ inputs.version_code || '1610121' }}")
           echo "fingerprint=${FINGERPRINT}" >> "$GITHUB_OUTPUT"
           echo "unit-test fingerprint: ${FINGERPRINT}"
 
@@ -718,7 +718,7 @@ jobs:
           [ -x "$BT/apksigner" ] || { echo "apksigner missing"; ls "$BT"; exit 1; }
           echo "$FENNEC_KEYSTORE_BASE64" | base64 -d > fennec-release.jks
           UNSIGNED="${{ steps.apk.outputs.apk }}"
-          SIGNED="Fennec-${{ inputs.version_code || '1610120' }}-${GITHUB_SHA::7}.apk"
+          SIGNED="Fennec-${{ inputs.version_code || '1610121' }}-${GITHUB_SHA::7}.apk"
           cp "$UNSIGNED" unsigned.apk
           "$BT/zipalign" -f 4 unsigned.apk aligned.apk
           "$BT/apksigner" sign \
@@ -744,16 +744,16 @@ jobs:
         run: |
           set -e
           ls -la Fennec-*.apk
-          TAG="fennec-${{ inputs.version_name || '161.0' }}-${{ inputs.version_code || '1610120' }}"
+          TAG="fennec-${{ inputs.version_name || '161.0.1' }}-${{ inputs.version_code || '1610121' }}"
           NOTES_FILE="$(mktemp)"
           {
-            echo "Fennec F-Droid fork — Firefox ${{ inputs.version_name || '161.0' }} (versionCode ${{ inputs.version_code || '1610120' }})"
+            echo "Fennec F-Droid fork — Firefox ${{ inputs.version_name || '161.0.1' }} (versionCode ${{ inputs.version_code || '1610121' }})"
             echo ""
             echo "Built from haasanen/fennecbuild @ ${GITHUB_SHA}"
             echo "Same base as the official Fennec F-Droid build; signed with the fork's permanent release key."
           } > "$NOTES_FILE"
           gh release create "$TAG" "Fennec-"*.apk \
-            --title "Fennec ${{ inputs.version_name || '161.0' }} (${{ inputs.version_code || '1610120' }})" \
+            --title "Fennec ${{ inputs.version_name || '161.0.1' }} (${{ inputs.version_code || '1610121' }})" \
             --notes-file "$NOTES_FILE" || \
           gh release upload "$TAG" "Fennec-"*.apk --clobber
 
