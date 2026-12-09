@@ -1,8 +1,8 @@
 diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
-index ca2d0f4..018964c 100644
+index e33ed530de..c9f5252c5b 100644
 --- a/gradle/libs.versions.toml
 +++ b/gradle/libs.versions.toml
-@@ -50,26 +50,18 @@ swiperefreshlayout = "1.2.0"
+@@ -50,26 +50,18 @@
  transition = "1.7.2"
  viewpager2 = "1.1.0"
  window = "1.5.1"
@@ -29,7 +29,7 @@ index ca2d0f4..018964c 100644
  jacoco = "0.8.16"
  kaml = "0.104.0"
  protobuf-plugin = "0.10.0"
-@@ -111,14 +103,15 @@ adjust = "5.8.1"
+@@ -111,14 +103,15 @@
  androidsvg = "1.4"
  disklrucache = "2.0.2"
  jetbrains-markdown = "0.7.18"
@@ -40,12 +40,12 @@ index ca2d0f4..018964c 100644
 +microg = "0.3.17.252432"
  okhttp = "5.5.1"
  okio = "3.18.2"
- sentry = "8.58.0"
+ sentry = "8.65.0"
  zxing = "3.5.4"
  
  [libraries]
  # AGP
-@@ -128,15 +121,14 @@ android-gradle-plugin = { module = "com.android.tools.build:gradle", version.ref
+@@ -128,15 +121,14 @@
  kotlin-annotations-jvm = { module = "org.jetbrains.kotlin:kotlin-annotations-jvm", version.ref = "kotlin" }
  kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
  kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
@@ -61,7 +61,7 @@ index ca2d0f4..018964c 100644
  androidx-activity = { module = "androidx.activity:activity", version.ref = "activity" }
  androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
  androidx-annotation = { module = "androidx.annotation:annotation", version.ref = "annotation" }
-@@ -230,30 +222,25 @@ androidx-compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
+@@ -230,30 +222,25 @@
  androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
  androidx-compose-ui-text-android = { module = "androidx.compose.ui:ui-text-android" }
  androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }

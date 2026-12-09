@@ -21,13 +21,17 @@ index 0ba1f18af0..8012188758 100644
      description: A library to detect shake gestures from accelerometer data
      path: components/lib/shake
 diff --git a/mobile/android/android-components/components/feature/ipprotection/src/main/java/mozilla/components/feature/ipprotection/IPProtectionFeature.kt b/mobile/android/android-components/components/feature/ipprotection/src/main/java/mozilla/components/feature/ipprotection/IPProtectionFeature.kt
-index 6ea2c2fef7..aced4c9e19 100644
+index 0473bafd92..2347d061dd 100644
 --- a/mobile/android/android-components/components/feature/ipprotection/src/main/java/mozilla/components/feature/ipprotection/IPProtectionFeature.kt
 +++ b/mobile/android/android-components/components/feature/ipprotection/src/main/java/mozilla/components/feature/ipprotection/IPProtectionFeature.kt
-@@ -51,14 +51,12 @@ import mozilla.components.support.base.log.logger.Logger
+@@ -47,23 +47,21 @@
+  * Call [initialize] once at startup to begin observing. The feature manages its own lifecycle internally and does not
+  * need to be stopped.
+  *
   * @param store [IPProtectionStore] that holds the feature state.
   * @param engine [Engine] used to register the IP protection delegate and obtain the handler.
   * @param accountManager [FxaAccountManager] used to supply FxA tokens to the proxy service.
+  * @param engineMiddleware [IPProtectionEngineMiddleware] given the [IPProtectionHandler] on registration.
 - * @param extraAuthProvider Optional [IPProtectionAuthProvider] used to compose extra capabilities.
   * @param mainDispatcher [CoroutineDispatcher] on which state observations and engine calls run.
   */
@@ -35,11 +39,20 @@ index 6ea2c2fef7..aced4c9e19 100644
      private val store: IPProtectionStore,
      private val engine: Engine,
      private val accountManager: FxaAccountManager,
+     private val engineMiddleware: IPProtectionEngineMiddleware,
 -    private val extraAuthProvider: IPProtectionAuthProvider? = null,
      private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
  ) {
      private val logger = Logger("IPP:Feature")
-@@ -222,7 +220,6 @@ class IPProtectionFeature(
+     private val mainScope = CoroutineScope(mainDispatcher)
+     private var handler: IPProtectionHandler? = null
+ 
+     /** Starts observing eligibility and account state. Must be called once at application startup. */
+@@ -247,15 +245,14 @@
+                                     )
+                                     onComplete(null)
+                                 }
+                             }
                          }
                      }
                  )
@@ -47,6 +60,10 @@ index 6ea2c2fef7..aced4c9e19 100644
                  // Initialization needs to be done ASAP whether we are using the service or not to avoid start-up
                  // delays.
                  // We do need to register our listeners first to avoid dropping a message because,
+                 // as a side effect, the init call triggers `IPProtectionController#onServiceStateChanged`
+                 // that can trigger the account manager that leads to `AuthProvider#getToken`.
+                 init()
+             }
 diff --git a/mobile/android/android-components/components/lib/integrity-googleplay/build.gradle b/mobile/android/android-components/components/lib/integrity-googleplay/build.gradle
 index 94309dd293..afd0024668 100644
 --- a/mobile/android/android-components/components/lib/integrity-googleplay/build.gradle

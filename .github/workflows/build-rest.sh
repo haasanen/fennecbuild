@@ -67,10 +67,11 @@ run_stage() {
 # the same thing when nothing changed.
 M2="$HOME/.m2/repository"
 
-glean_published() {  # $1 = version dir (71.0.0 for BOTH glean and glean_as
-                     # from 161 on — firefox and A-S pin the same tag again,
-                     # so the second stage is a legitimate skip; 160-era split
-                     # was 70.3.0/70.0.0)
+glean_published() {  # $1 = version dir. From 162 on the two stages build
+                     # DIFFERENT tags again: firefox pins glean 71.2.0
+                     # (libs.versions.toml) while A-S v162.0 pins 71.0.0 —
+                     # glean stage = 71.2.0, glean_as stage = 71.0.0.
+                     # (161 era: both 71.0.0; 160 era: 70.3.0/70.0.0.)
     local V="$1"
     [ -f "$M2/org/mozilla/telemetry/glean/$V/glean-$V.aar" ] || return 1
     [ -f "$M2/org/mozilla/telemetry/glean-native/$V/glean-native-$V.aar" ] || return 1
@@ -111,8 +112,8 @@ fi
 fi
 
 if run_stage glean; then
-if glean_published 71.0.0; then
-    echo "glean: all artefacts already in ~/.m2 (71.0.0) — skipping build"
+if glean_published 71.2.0; then
+    echo "glean: all artefacts already in ~/.m2 (71.2.0) — skipping build"
 else
 pushd "$glean"
 export TARGET_CFLAGS=-DNDEBUG

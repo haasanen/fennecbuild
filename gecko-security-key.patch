@@ -1,12 +1,12 @@
 diff --git a/gradle/libs.versions.toml b/gradle/libs.versions.toml
-index 018964c..19a181f 100644
+index c9f5252c5b..93b8eed80d 100644
 --- a/gradle/libs.versions.toml
 +++ b/gradle/libs.versions.toml
 @@ -1,11 +1,15 @@
  [versions]
  # AGP
- android-gradle-plugin = "9.4.1" # Keep lint version in sync
- android-lint = "32.4.1"
+ android-gradle-plugin = "9.5.1" # Keep lint version in sync
+ android-lint = "32.5.1"
 +# CBOR (in-process CTAP2/WebAuthN security-key stack replaces the microG
 +# play-services-fido client; CBOR codec published to mavenLocal by CI)
 +cbor = "4.5.6"
@@ -15,10 +15,10 @@ index 018964c..19a181f 100644
  # Kotlin
  coroutines = "1.11.0"
  kotlin = "2.4.21"
- serialization = "1.12.0"
+ serialization = "1.13.0"
  
  # AndroidX
-@@ -222,14 +226,15 @@ androidx-compose-ui-test = { module = "androidx.compose.ui:ui-test-junit4" }
+@@ -222,14 +226,15 @@
  androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
  androidx-compose-ui-text-android = { module = "androidx.compose.ui:ui-text-android" }
  androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }

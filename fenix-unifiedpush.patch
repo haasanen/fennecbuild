@@ -11,13 +11,13 @@ index fd141eca9d..8c92400025 100644
  
  protobuf {
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
-index eefee04..89a39b2 100644
+index a1b93d90cd..397c149dc4 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
-@@ -51,15 +51,15 @@ import mozilla.components.browser.state.store.BrowserStore
+@@ -50,15 +50,15 @@
+ import mozilla.components.browser.state.store.BrowserStore
  import mozilla.components.browser.storage.sync.GlobalPlacesDependencyProvider
  import mozilla.components.compose.base.theme.Theme
- import mozilla.components.compose.base.theme.Theme.Private
  import mozilla.components.concept.ai.controls.isEnabled
  import mozilla.components.concept.base.crash.Breadcrumb
  import mozilla.components.concept.engine.webextension.WebExtension
@@ -31,7 +31,7 @@ index eefee04..89a39b2 100644
  import mozilla.components.feature.fxsuggest.GlobalFxSuggestDependencyProvider
  import mozilla.components.feature.search.ext.buildSearchUrl
  import mozilla.components.feature.search.ext.waitForSelectedOrDefaultSearchEngine
-@@ -714,15 +714,15 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
+@@ -718,15 +718,15 @@
          // Sets the PushFeature as the singleton instance for push messages to go to.
          // We need the push feature setup here to deliver messages in the case where the service
          // starts up the app first.

@@ -38,14 +38,14 @@ index 208e19f..4f6952b 100644
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ipprotection/IPProtection.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ipprotection/IPProtection.kt
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ipprotection/IPProtection.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/ipprotection/IPProtection.kt
-@@ -83,15 +83,14 @@
-         // switching the auth provider without a restart.
+@@ -89,15 +89,14 @@
          engine.settings.ipProtectionAuthProvider = if (settings.ipProtectionUseGpi) "gpi" else "fxa"
  
          IPProtectionFeature(
              store = store,
              engine = engine,
              accountManager = authSources.fxaAccountManager.value,
+             engineMiddleware = engineMiddleware,
 -            extraAuthProvider = IPProtectionGpiProvider(authSources.integrityClient.value),
          )
      }

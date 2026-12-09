@@ -18,11 +18,11 @@ on:
       version_name:
         description: "versionName"
         required: false
-        default: "161.0.1"
+        default: "162.0"
       version_code:
         description: "versionCode (scheme XYZAR; R = revision)"
         required: false
-        default: "1610121"
+        default: "1620120"
 
 env:
   ANDROID_HOME: /usr/lib/android-sdk
@@ -118,11 +118,13 @@ jobs:
           yes | "$SM" --licenses
           # Install the components (no prompt expected; keep 'yes' as belt-and-braces)
           # Two NDKs: Firefox 158+ configure hard-requires r30 (mozboot
-          # NDK_VERSION=r30, re-verified for 161), but glean v70.x/v71.x pins
-          # ndkVersion 29.0.14206865 in
-          # its root build.gradle (AGP resolves it by exact SDK dir). Gecko
-          # gets r30 via --with-android-ndk=$ANDROID_NDK; glean's gradle finds
-          # r29 side-by-side.
+          # NDK_VERSION=r30, re-verified for 162), and the 162-era fenix-side
+          # glean v71.2.0 also asks for r30 (root build.gradle). The A-S-side
+          # glean v71.0.0 (MozGleanAS clone) still pins
+          # ndkVersion 29.0.14206865 in its root build.gradle (AGP resolves it
+          # by exact SDK dir), so r29 stays. Gecko gets r30 via
+          # --with-android-ndk=$ANDROID_NDK; glean's gradle finds r29
+          # side-by-side.
           yes | "$SM" "ndk;30.0.16248370" "ndk;29.0.14206865" "platforms;android-35" "platforms;android-36" "platforms;android-36.1" "platforms;android-37.0" "platforms;android-37.1" "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
           # hard check: fail loudly if anything is actually missing
           for d in platforms/android-37.2 platforms/android-37.1 platforms/android-35 platforms/android-36 build-tools/37.0.0 ndk/30.0.16248370 ndk/29.0.14206865 platform-tools cmdline-tools/23.0; do
@@ -151,18 +153,28 @@ jobs:
             echo "FATAL: clone of $3 failed 3 times"
             return 1
           }
-          echo "=== MozFennec (mozilla-central @ FIREFOX-ANDROID_161_0_1_RELEASE)"
-          gclone https://github.com/mozilla-firefox/firefox FIREFOX-ANDROID_161_0_1_RELEASE "$SIB/srclib/MozFennec"
+          echo "=== MozFennec (mozilla-central @ FIREFOX-ANDROID_162_0_RELEASE)"
+          gclone https://github.com/mozilla-firefox/firefox FIREFOX-ANDROID_162_0_RELEASE "$SIB/srclib/MozFennec"
           df -h /
-          echo "=== MozAppServices @ v161.0 (+submodules)"
-          gclone https://github.com/mozilla/application-services v161.0 "$SIB/srclib/MozAppServices"
+          echo "=== MozAppServices @ v162.0 (+submodules)"
+          gclone https://github.com/mozilla/application-services v162.0 "$SIB/srclib/MozAppServices"
           (cd "$SIB/srclib/MozAppServices" && git submodule update --init --depth 1)
           df -h /
-          echo "=== Glean (v71.0.0 — 161 firefox AND A-S v161.0 pin the same)"
-          gclone https://github.com/mozilla/glean v71.0.0 "$SIB/srclib/MozGlean"
+          # The 162 era splits the glean pin: firefox gradle/libs.versions.toml
+          # has glean = "71.2.0" (71.1.1 bump + 71.2.0 release in 162's window)
+          # while A-S v162.0's .buildconfig.yml pins GLEAN_VERSION = "71.0.0"
+          # — clone each tag into its own srclib (12-09).
+          echo "=== Glean (MozFennec=v71.2.0, MozAppServices=v71.0.0 — 162 split)"
+          gclone https://github.com/mozilla/glean v71.2.0 "$SIB/srclib/MozGlean"
           gclone https://github.com/mozilla/glean v71.0.0 "$SIB/srclib/MozGleanAS"
-          echo "=== UnifiedPushAC @ 1.0.8"
-          gclone https://gitlab.com/ironfox-oss/unifiedpush-ac 1.0.8 "$SIB/srclib/UnifiedPushAC"
+          # 1.0.9 — 162-era adopt: SubscriptionsDB.updateEndpoint bind-args fix
+          # (changed endpoint/key sets now actually persist + notify) and
+          # connector 3.3.6; the PushEndpoint(temporary=) API change is
+          # internal to UPAC — the fork tree has no call sites (grep-verified
+          # 12-09). prebuild sed rewrites org.mozilla.components version to
+          # $AC_BASE.
+          echo "=== UnifiedPushAC @ 1.0.9"
+          gclone https://gitlab.com/ironfox-oss/unifiedpush-ac 1.0.9 "$SIB/srclib/UnifiedPushAC"
           echo "=== wasi-sdk @ wasi-sdk-20 (+submodules)"
           gclone https://github.com/WebAssembly/wasi-sdk wasi-sdk-20 "$SIB/srclib/wasi-sdk"
           # Only the two GitHub submodules are needed: the build targets are
@@ -215,12 +227,12 @@ jobs:
           # 120-129, 220-229... — h30..h119 are NOT addressable; after h29
           # the next code is <major>0 1 2 R (h120+). Never "+1" past h29.
           # Build-time only, same pattern as ProtonMail's -h<N> stamp.
-          VCODE=${{ inputs.version_code || '1610121' }}
+          VCODE=${{ inputs.version_code || '1620120' }}
           N=$((10#$VCODE % 1000))
           [ "$N" -eq 0 ] && N=1000
           echo "fork build number: h${N} (versionCode ${VCODE})"
           echo "suffix=-h${N}" >> "$GITHUB_OUTPUT"
-          echo "versionName for this build: 161.0.1-h${N}"
+          echo "versionName for this build: 162.0-h${N}"
 
       - name: prebuild.sh (patches + configure)
         run: |
@@ -229,7 +241,7 @@ jobs:
           # inputs.* are empty on push-triggered runs (defaults apply to
           # workflow_dispatch only) — fall back to the release version.
           # versionName = upstream base + our -h<N> build suffix (see above).
-          ./prebuild.sh "${{ inputs.version_name || '161.0.1' }}${{ steps.fbn.outputs.suffix }}" "${{ inputs.version_code || '1610121' }}"
+          ./prebuild.sh "${{ inputs.version_name || '162.0' }}${{ steps.fbn.outputs.suffix }}" "${{ inputs.version_code || '1620120' }}"
           df -h /
 
       - name: Compute unit-test fingerprint
@@ -242,7 +254,7 @@ jobs:
         id: tfp
         run: |
           chmod +x .github/workflows/test_fingerprint.sh
-          FINGERPRINT=$(bash .github/workflows/test_fingerprint.sh "${{ inputs.version_name || '161.0.1' }}" "${{ inputs.version_code || '1610121' }}")
+          FINGERPRINT=$(bash .github/workflows/test_fingerprint.sh "${{ inputs.version_name || '162.0' }}" "${{ inputs.version_code || '1620120' }}")
           echo "fingerprint=${FINGERPRINT}" >> "$GITHUB_OUTPUT"
           echo "unit-test fingerprint: ${FINGERPRINT}"
 
@@ -417,15 +429,21 @@ jobs:
       # (ANGLE headers and friends) makes the restored rsp stale with the
       # exact failure signature above twice burned. Rotate deliberately on
       # every major era jump; the next run builds cold and saves v6 warm.
+      # v6 -> v7 rotation (162.0 rebase, 2026-12-09): same class, third time
+      # — v6 obj state is 161-era and 162 re-vendored ANGLE including a
+      # regenerated ANGLEShaderProgramVersion.h-<hash>.rsp.in
+      # (third_party/angle/angle_program_version_id_gn/), the exact gen-input
+      # class that bit the v2 and v4 rotations. No prefix-match across the
+      # rotation -> cold 162 gecko build, saves v7 warm.
       - name: Restore phase-3 build dirs (incremental compile)
         uses: actions/cache/restore@v4.3.0
         with:
           path: |
             ${{ env.SRCLIB_DIR }}/MozFennec/obj
             ${{ env.SRCLIB_DIR }}/MozAppServices/target
-          key: fennec-p3-obj-v6
+          key: fennec-p3-obj-v7
           restore-keys: |
-            fennec-p3-obj-v6
+            fennec-p3-obj-v7
       - name: Publish CBOR + Glean to mavenLocal
         id: p3a
         run: bash .github/workflows/run_p3_stage.sh "cbor microg glean glean_as" p3a
@@ -560,7 +578,7 @@ jobs:
           path: |
             ${{ env.SRCLIB_DIR }}/MozFennec/obj
             ${{ env.SRCLIB_DIR }}/MozAppServices/target
-          key: fennec-p3-obj-v6
+          key: fennec-p3-obj-v7
 
       - name: Package Gecko (multi-locale)
         id: p3b2
@@ -718,7 +736,7 @@ jobs:
           [ -x "$BT/apksigner" ] || { echo "apksigner missing"; ls "$BT"; exit 1; }
           echo "$FENNEC_KEYSTORE_BASE64" | base64 -d > fennec-release.jks
           UNSIGNED="${{ steps.apk.outputs.apk }}"
-          SIGNED="Fennec-${{ inputs.version_code || '1610121' }}-${GITHUB_SHA::7}.apk"
+          SIGNED="Fennec-${{ inputs.version_code || '1620120' }}-${GITHUB_SHA::7}.apk"
           cp "$UNSIGNED" unsigned.apk
           "$BT/zipalign" -f 4 unsigned.apk aligned.apk
           "$BT/apksigner" sign \
@@ -744,16 +762,16 @@ jobs:
         run: |
           set -e
           ls -la Fennec-*.apk
-          TAG="fennec-${{ inputs.version_name || '161.0.1' }}-${{ inputs.version_code || '1610121' }}"
+          TAG="fennec-${{ inputs.version_name || '162.0' }}-${{ inputs.version_code || '1620120' }}"
           NOTES_FILE="$(mktemp)"
           {
-            echo "Fennec F-Droid fork — Firefox ${{ inputs.version_name || '161.0.1' }} (versionCode ${{ inputs.version_code || '1610121' }})"
+            echo "Fennec F-Droid fork — Firefox ${{ inputs.version_name || '162.0' }} (versionCode ${{ inputs.version_code || '1620120' }})"
             echo ""
             echo "Built from haasanen/fennecbuild @ ${GITHUB_SHA}"
             echo "Same base as the official Fennec F-Droid build; signed with the fork's permanent release key."
           } > "$NOTES_FILE"
           gh release create "$TAG" "Fennec-"*.apk \
-            --title "Fennec ${{ inputs.version_name || '161.0.1' }} (${{ inputs.version_code || '1610121' }})" \
+            --title "Fennec ${{ inputs.version_name || '162.0' }} (${{ inputs.version_code || '1620120' }})" \
             --notes-file "$NOTES_FILE" || \
           gh release upload "$TAG" "Fennec-"*.apk --clobber
 

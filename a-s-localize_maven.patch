@@ -1,10 +1,10 @@
 diff --git a/build.gradle b/build.gradle
-index 6ff76d3..5251955 100644
+index 55def63..78d42d6 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -11,32 +11,17 @@ buildscript {
-     ]
+@@ -2,32 +2,17 @@
  
+ buildscript {
      repositories {
          mavenCentral()
          google()
@@ -36,7 +36,7 @@ index 6ff76d3..5251955 100644
  
          classpath libs.android.gradle.plugin
          classpath libs.kotlin.gradle.plugin
-@@ -53,32 +38,17 @@ plugins {
+@@ -44,32 +29,17 @@ plugins {
      alias libs.plugins.detekt
      alias libs.plugins.kotlin.serialization apply false
  }
@@ -66,7 +66,7 @@ index 6ff76d3..5251955 100644
  }
  
  task clean(type: Delete) {
-     delete rootProject.buildDir
+     delete rootProject.layout.buildDirectory
  }
  
  // Avoid Gradle namespace collision.  This is here, rather than in `buildscript
@@ -281,17 +281,17 @@ index 4c11a27..7fa461a 100644
  }
  
 diff --git a/settings.gradle b/settings.gradle
-index a5f5882..3097872 100644
+index 4e6008b..876d631 100644
 --- a/settings.gradle
 +++ b/settings.gradle
-@@ -17,24 +17,17 @@ buildscript {
+@@ -15,24 +15,17 @@ buildscript {
+     if (!gradle.root.hasProperty("mozconfig")) {
+         // in app-services
          repositories {
              mavenCentral()
          }
      } else {
          // big copy/paste from mobile/android/shared-settings.gradle.
-         gradle.ext.mozconfig = gradle.root.mozconfig
- 
          repositories {
 -            gradle.mozconfig.substs.GRADLE_MAVEN_REPOSITORIES.each { repository ->
 -                maven {

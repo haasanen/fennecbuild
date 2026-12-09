@@ -359,7 +359,13 @@ sed -i 's|https://|hxxps://|' mobile/android/gradle/plugins/nimbus-gradle-plugin
 # Make Nimbus Gradle Plugin use obj/dist/host/bin/nimbus-fml which we copy
 # there manually from A-S. Otherwise Nimbus Gradle Plugin tries to download
 # nimbus-fml from Mozilla.
-sed -i 's/mozconfigSubsts?.get("MOZ_APPSERVICES_IN_TREE").isTruthy()/true/' mobile/android/gradle/plugins/nimbus-gradle-plugin/src/main/kotlin/org/mozilla/appservices/tooling/nimbus/NimbusGradlePlugin.kt
+# (162 form: the plugin now reads `mozconfigSubsts["MOZ_APPSERVICES_IN_TREE"]`
+# with a direct index instead of `?.get(...)` — keep both expressions so the
+# sed hits on either layout instead of silently no-opping.)
+sed -i \
+    -e 's/mozconfigSubsts?.get("MOZ_APPSERVICES_IN_TREE").isTruthy()/true/' \
+    -e 's/mozconfigSubsts\["MOZ_APPSERVICES_IN_TREE"\]\.isTruthy()/true/' \
+    mobile/android/gradle/plugins/nimbus-gradle-plugin/src/main/kotlin/org/mozilla/appservices/tooling/nimbus/NimbusGradlePlugin.kt
 
 # Build the release artifacts
 apply_patch "$patches/gecko-release-artifacts.patch"
