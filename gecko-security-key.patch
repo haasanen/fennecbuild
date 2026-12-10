@@ -524,10 +524,10 @@ index 0000000000..8e6c938d7e
 +}
 diff --git a/mobile/android/geckoview/src/main/java/org/mozilla/gecko/ctap2/Ctap2Error.java b/mobile/android/geckoview/src/main/java/org/mozilla/gecko/ctap2/Ctap2Error.java
 new file mode 100644
-index 0000000000..66179fd1c0
+index 0000000000..181672becd
 --- /dev/null
 +++ b/mobile/android/geckoview/src/main/java/org/mozilla/gecko/ctap2/Ctap2Error.java
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,82 @@
 +/*
 + * Copyright (c) 2026 haasanen
 + * SPDX-License-Identifier: GPL-3.0-or-later
@@ -542,6 +542,7 @@ index 0000000000..66179fd1c0
 + * <p>Ported (Java) from the Proton Mail fork's proven fido-nfc module.
 + */
 +public class Ctap2Error extends RuntimeException {
++  private static final long serialVersionUID = 1L;
 +  private final int mCtapStatus;
 +
 +  public Ctap2Error(final String message) {
