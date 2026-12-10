@@ -496,8 +496,14 @@ jobs:
 
       - name: Gecko build — export
         # Generate everything the compile tier needs (JS bundles, headers, ...).
+        # P3_RETRY_RESOLVE: this tier's first gradle invocation resolves the
+        # plugin classpath from maven; a transient negative-cache answer from
+        # a Google-maven edge killed run 48470407331 (2026-12-10,
+        # com.android.lint 9.5.1 marker 404, green 22h earlier in run
+        # 48238655772). One log-guarded retry — see run_p3_stage.sh.
         env:
           MACH_BUILD_TARGETS: "export"
+          P3_RETRY_RESOLVE: "1"
         run: bash .github/workflows/run_p3_stage.sh "gecko_build" p3b1-exp
 
       - name: Gecko build — pre-compile
