@@ -194,7 +194,16 @@ export SQLCIPHER_INCLUDE_DIR="$application_services/libs/desktop/linux-x86-64/sq
 export NSS_DIR="$application_services/libs/desktop/linux-x86-64/nss"
 export NSS_STATIC=1
 ./libs/verify-desktop-environment.sh
-./libs/verify-android-environment.sh
+# AC v162 raised the android env-verify JDK gate to exactly 25.0
+# (libs/verify-android-ci-environment.sh compares $JAVA_HOME/bin/java -version
+# against 25.0) — the same Temurin 25.0.5+8 that m-c 162 and AC's own wrapper
+# (Gradle 9.9.1) pin. The gradle shim only swaps JAVA_HOME around gradle
+# invocations, so this direct call must carry JDK 25 itself. ac_fetch150 in
+# the same p3c step always ran a 9.x gradle first (installs the JDK); the
+# guard covers standalone stage resumes on a fresh runner.
+J25="/opt/jdk-versions/jdk-25.0.5+8"
+[ -x "$J25/bin/javac" ] || gradle --version >/dev/null
+JAVA_HOME="$J25" ./libs/verify-android-environment.sh
 # GitHub Actions sets CI=true, and upstream's verify-android-ci-environment.sh
 # only builds the android NSS when CI is UNSET (F-Droid's CI downloads
 # prebuilt android libs instead). Building from source here, so do the build
