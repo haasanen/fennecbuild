@@ -214,10 +214,17 @@ localize_maven
 AC_BASE=${1%%-h[0-9]*}
 echo "mozilla.version=$AC_BASE" >> local.properties
 # Set A-S version. Must match what the A-S stage publishes to ~/.m2, which
-# is the VERSION of the pinned application-services tag (version.txt:
-# v155.0 -> 155.0, v157.0.1 -> 157.0.1). Read it from the checkout so a
-# patch-level pin (x.y.z) can never desync from this line again.
-AS_VERSION=$(cat "$application_services/version.txt")
+# must equal the version in-tree consumers request: with MOZ_APPSERVICES_IN_TREE
+# forced (below), DependenciesPlugin.kt pins org.mozilla.appservices:* to
+# componentsVersion = the verbatim content of mobile/android/version.txt, the
+# same file AC's ConfigPlugin publishes under ("In-tree app-services publishes
+# with the android-components version"). Upstream v162.0 switched its own
+# version.txt to the next nightly (163.0a1), breaking the old
+# tag-version==m-c-version coincidence — run 48929106798 died at the a-c stage
+# on "Could not find org.mozilla.appservices:nimbus:162.0". Read from the m-c
+# file so a point release (x.y.z) can never desync; the A-S block below
+# republishes the checkout under this version.
+AS_VERSION=$(cat "$mozilla_release/mobile/android/version.txt")
 echo "as.version=$AS_VERSION" >> local.properties
 popd
 
@@ -226,6 +233,11 @@ popd
 #
 
 pushd "$application_services"
+# Upstream tag version.txt carries the next nightly since 162.0 (v162.0 ->
+# 163.0a1). A-S's settings.gradle calcVersion() reads this file as the
+# publish version of every org.mozilla.appservices artifact, so pin it to
+# the version in-tree a-c/fenix/UPAC request (see the UPAC block above).
+echo "$AS_VERSION" > version.txt
 rm -vrf components/remote_settings/dumps/*/attachments/search-config-icons/*
 find "$patches/a-s-overlay" -type f | while read -r src; do
     cp "$src" "${src#"$patches/a-s-overlay/"}"
