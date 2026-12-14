@@ -79,7 +79,10 @@ jobs:
           # Replicate F-Droid: a shim that reads the current project's wrapper
           # and uses that version.
           install -m 0755 .github/workflows/gradle-wrapper.sh /usr/local/bin/gradle
-          install -m 0644 .github/workflows/ci-javac-lint.gradle /usr/local/share/ci-javac-lint.gradle
+          # /usr/local/share is root-owned on the current runner image (install
+          # Permission denied there); RUNNER_TEMP is the canonical job-writable
+          # path and is exported to every step, where the gradle shim reads it.
+          install -m 0644 .github/workflows/ci-javac-lint.gradle "$RUNNER_TEMP/ci-javac-lint.gradle"
           echo "which gradle -> $(command -v gradle)"
           cat /usr/local/bin/gradle | head -5
 

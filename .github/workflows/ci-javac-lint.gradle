@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // CI-only javac lint adjustment for the 162-era JDK-25 gradle stages.
-// Installed by the gradle shim (gradle-wrapper.sh passes -I for this file),
-// so it covers every gradle invocation in the pipeline: ac, fenix, the
-// fenix/ac unit suites — all the stages whose wrapper selects Temurin 25.
+// Installed to $RUNNER_TEMP by the release workflow's step 6; the gradle
+// shim (gradle-wrapper.sh) passes -I for it whenever present, so it covers
+// every gradle invocation in the pipeline: ac, fenix, the fenix/ac unit
+// suites — all the stages whose wrapper selects Temurin 25.
 //
 // Why: JDK 24 javac added missing-serialVersionUID to the -Xlint:serial
 // warnings. The m-c 162 conventions plugin
