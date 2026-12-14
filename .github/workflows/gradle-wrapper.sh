@@ -59,4 +59,12 @@ if [ ! -x "$G" ]; then
     sudo unzip -q "/tmp/g-$V.zip" -d "$VROOT"
     rm -f "/tmp/g-$V.zip" "/tmp/g-$V.zip.sha256"
 fi
+# CI javac-lint init script (installed next to this shim's target by the
+# release workflow; absent on local/F-Droid paths -> inert). See
+# ci-javac-lint.gradle for why. -I is harmless for non-build invocations
+# (--version/--stop): the script only registers configuration hooks.
+INIT="/usr/local/share/ci-javac-lint.gradle"
+if [ -f "$INIT" ]; then
+    exec "$G" -I "$INIT" "$@"
+fi
 exec "$G" "$@"

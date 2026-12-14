@@ -1,0 +1,30 @@
+// Copyright (c) 2026 haasanen
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// CI-only javac lint adjustment for the 162-era JDK-25 gradle stages.
+// Installed by the gradle shim (gradle-wrapper.sh passes -I for this file),
+// so it covers every gradle invocation in the pipeline: ac, fenix, the
+// fenix/ac unit suites — all the stages whose wrapper selects Temurin 25.
+//
+// Why: JDK 24 javac added missing-serialVersionUID to the -Xlint:serial
+// warnings. The m-c 162 conventions plugin
+// (mobile/android/gradle/plugins/conventions/ProjectPlugin.kt) compiles
+// every JavaCompile with "-Xlint:all ... -Werror", so vendored SDK classes
+// without serialVersionUID now break the build (run 49064937405 died on
+// exactly this: the two Play Integrity exception classes in
+// components/lib/integrity-googleplay). These are upstream-vendored Google
+// sources — adding serialVersionUID per file would mean a fork patch per
+// class, re-anchored every era; suppression at the harness is one change
+// and era-stable. The app never crosses a JVM serialization boundary with
+// these classes; every other lint stays -Werror-gated.
+//
+// The flag is appended at EXECUTION time (doFirst) so it lands after every
+// configuration-time addAll, whatever order plugins register in. Proven
+// javac shape: "-Xlint:all -Werror -Xlint:-CATEGORY" compiles clean.
+gradle.beforeProject { project ->
+    project.tasks.withType(org.gradle.api.tasks.compile.JavaCompile).configureEach { task ->
+        task.doFirst {
+            task.options.compilerArgs += ['-Xlint:-serial']
+        }
+    }
+}
