@@ -213,18 +213,23 @@ localize_maven
 # would have left UnifiedPushAC with an unresolvable AC dependency.
 AC_BASE=${1%%-h[0-9]*}
 echo "mozilla.version=$AC_BASE" >> local.properties
-# Set A-S version. Must match what the A-S stage publishes to ~/.m2, which
-# must equal the version in-tree consumers request: with MOZ_APPSERVICES_IN_TREE
-# forced (below), DependenciesPlugin.kt pins org.mozilla.appservices:* to
-# componentsVersion = the verbatim content of mobile/android/version.txt, the
-# same file AC's ConfigPlugin publishes under ("In-tree app-services publishes
-# with the android-components version"). Upstream v162.0 switched its own
-# version.txt to the next nightly (163.0a1), breaking the old
-# tag-version==m-c-version coincidence — run 48929106798 died at the a-c stage
-# on "Could not find org.mozilla.appservices:nimbus:162.0". Read from the m-c
-# file so a point release (x.y.z) can never desync; the A-S block below
-# republishes the checkout under this version.
-AS_VERSION=$(cat "$mozilla_release/mobile/android/version.txt")
+# Set A-S version. Must equal EXACTLY the version in-tree consumers request
+# for org.mozilla.appservices:*: DependenciesPlugin.getVersionNumber() returns
+# ApplicationServicesConfig.version = the hardcoded `val VERSION` constant in
+# mobile/android/android-components/plugins/dependencies/src/main/java/
+# ApplicationServices.kt whenever MOZ_APPSERVICES_IN_TREE is off — and it is
+# off for us (A-S is built from its own checkout and published to ~/.m2), so
+# the ac stage, fenix, and UPAC (as.version below) all resolve that constant.
+# Upstream v162.0 switched its own version.txt to the next nightly (163.0a1),
+# breaking the old tag==m-c-version coincidence — run 48929106798 died at a-c
+# on "Could not find org.mozilla.appservices:nimbus:162.0". The first fix
+# (read mobile/android/version.txt) died again at the 162.0.1 rebase (run
+# 50228418609): that file carries the POINT release ("162.0.1"), while the
+# constant — and A-S itself, which upstream never point-releases — stay on
+# x.y.0. Read the consumer-side constant itself; fail fast if it's unreadable.
+AS_VERSION=$(sed -n 's/^val VERSION = "\([^"]*\)".*/\1/p' \
+    "$android_components/plugins/dependencies/src/main/java/ApplicationServices.kt")
+test -n "$AS_VERSION" || { echo "prebuild.sh: could not read the A-S version constant from ApplicationServices.kt"; exit 1; }
 echo "as.version=$AS_VERSION" >> local.properties
 popd
 
